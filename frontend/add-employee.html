@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employee Payroll - Add Employee</title>
+  <link rel="stylesheet" href="css/payroll.css"/>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon ep">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#7cb342"/>
+          <text x="14" y="20" text-anchor="middle" font-size="15" fill="white" font-family="Arial">$</text>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-top">EMPLOYEE</span>
+        <span class="logo-bottom">PAYROLL</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="form-card">
+      <h2 class="form-card-title">Employee Payroll Form</h2>
+
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="empName" placeholder="Full Name" />
+      </div>
+
+      <div class="form-group">
+        <label>Profile Image</label>
+        <div class="avatar-selector" id="avatarSelector">
+          <label class="avatar-option">
+            <input type="radio" name="avatar" value="avatar1" checked />
+            <img src="https://i.pravatar.cc/60?img=47" alt="Avatar 1" class="avatar-img" />
+          </label>
+          <label class="avatar-option">
+            <input type="radio" name="avatar" value="avatar2" />
+            <img src="https://i.pravatar.cc/60?img=12" alt="Avatar 2" class="avatar-img" />
+          </label>
+          <label class="avatar-option">
+            <input type="radio" name="avatar" value="avatar3" />
+            <img src="https://i.pravatar.cc/60?img=45" alt="Avatar 3" class="avatar-img" />
+          </label>
+          <label class="avatar-option">
+            <input type="radio" name="avatar" value="avatar4" />
+            <img src="https://i.pravatar.cc/60?img=33" alt="Avatar 4" class="avatar-img" />
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="gender" value="Male" />
+            <span>Male</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="gender" value="Female" />
+            <span>Female</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Department</label>
+        <div class="checkbox-group">
+          <label class="check-option"><input type="checkbox" name="dept" value="HR" /><span>HR</span></label>
+          <label class="check-option"><input type="checkbox" name="dept" value="Sales" /><span>Sales</span></label>
+          <label class="check-option"><input type="checkbox" name="dept" value="Finance" /><span>Finance</span></label>
+          <label class="check-option"><input type="checkbox" name="dept" value="Engineer" /><span>Engineer</span></label>
+          <label class="check-option"><input type="checkbox" name="dept" value="Others" /><span>Others</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Salary</label>
+        <select id="salary">
+          <option value="">Select Salary</option>
+          <option value="10000">₹ 10,000</option>
+          <option value="20000">₹ 20,000</option>
+          <option value="30000">₹ 30,000</option>
+          <option value="50000">₹ 50,000</option>
+          <option value="75000">₹ 75,000</option>
+          <option value="100000">₹ 1,00,000</option>
+          <option value="150000">₹ 1,50,000</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Start Date</label>
+        <div class="date-row">
+          <select id="day">
+            <option value="">Day</option>
+            <script>
+              for (let i = 1; i <= 31; i++) {
+                document.write(`<option value="${i}">${i}</option>`);
+              }
+            </script>
+          </select>
+          <select id="month">
+            <option value="">Month</option>
+            <option value="Jan">Jan</option><option value="Feb">Feb</option>
+            <option value="Mar">Mar</option><option value="Apr">Apr</option>
+            <option value="May">May</option><option value="Jun">Jun</option>
+            <option value="Jul">Jul</option><option value="Aug">Aug</option>
+            <option value="Sep">Sep</option><option value="Oct">Oct</option>
+            <option value="Nov">Nov</option><option value="Dec">Dec</option>
+          </select>
+          <select id="year">
+            <option value="">Year</option>
+            <script>
+              for (let y = 2024; y >= 2010; y--) {
+                document.write(`<option value="${y}">${y}</option>`);
+              }
+            </script>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="notes" rows="4" placeholder="Additional notes..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a href="employee-dashboard.html" class="btn-cancel">Cancel</a>
+        <button class="btn-submit" onclick="submitEmployee()">Submit</button>
+        <button class="btn-reset" onclick="resetEmpForm()">Reset</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/payroll.js"></script>
+  <script>
+    // Check if editing
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+    if (editId) {
+      document.querySelector('.form-card-title').textContent = 'Edit Employee';
+      const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+      const emp = employees.find(e => e.id == editId);
+      if (emp) {
+        document.getElementById('empName').value = emp.name || '';
+        document.getElementById('salary').value = emp.salaryVal || '';
+        document.getElementById('notes').value = emp.notes || '';
+        if (emp.gender) {
+          document.querySelector(`input[name="gender"][value="${emp.gender}"]`).checked = true;
+        }
+        if (emp.avatar) {
+          const r = document.querySelector(`input[name="avatar"][value="${emp.avatar}"]`);
+          if (r) r.checked = true;
+        }
+        if (emp.departments) {
+          emp.departments.forEach(d => {
+            const cb = document.querySelector(`input[name="dept"][value="${d}"]`);
+            if (cb) cb.checked = true;
+          });
+        }
+        if (emp.startDate) {
+          const parts = emp.startDate.split(' ');
+          if (parts.length === 3) {
+            document.getElementById('day').value = parts[0];
+            document.getElementById('month').value = parts[1];
+            document.getElementById('year').value = parts[2];
+          }
+        }
+        document.querySelector('.btn-submit').textContent = 'Update';
+        document.querySelector('.btn-submit').setAttribute('onclick', `updateEmployee(${editId})`);
+      }
+    }
+  </script>
+</body>
+</html>
